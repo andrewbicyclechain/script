@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bike Finance Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Self-contained styling tuned for iframe embedding */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: #111111;
+      font-family: 'Inter', Arial, "Helvetica Neue", sans-serif;
+    }
+
+    .bc-iframe-calc {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .bc-iframe-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .bc-iframe-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bc-iframe-card {
+      background: #ffffff;
+      border: 1px solid #dbe2e8;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(17, 17, 17, 0.05);
+    }
+
+    .bc-iframe-summary {
+      background: #111111;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 28px rgba(17, 17, 17, 0.14);
+    }
+
+    .bc-iframe-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #006dc3;
+    }
+
+    .bc-iframe-summary .bc-iframe-eyebrow {
+      color: #7fb9ea;
+    }
+
+    .bc-iframe-title {
+      margin: 0 0 18px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #111111;
+    }
+
+    .bc-iframe-group {
+      margin-bottom: 18px;
+    }
+
+    .bc-iframe-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .bc-iframe-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .bc-iframe-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .bc-iframe-hint {
+      font-size: 12px;
+      color: #606975;
+    }
+
+    .bc-iframe-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 0 12px;
+      margin-bottom: 8px;
+    }
+
+    .bc-iframe-input-wrap:focus-within {
+      border-color: #006dc3;
+      background: #ffffff;
+    }
+
+    .bc-iframe-prefix {
+      font-size: 15px;
+      font-weight: 800;
+      color: #475569;
+      margin-right: 6px;
+    }
+
+    .bc-iframe-input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #111111;
+      outline: none;
+    }
+
+    .bc-iframe-slider {
+      width: 100%;
+      accent-color: #006dc3;
+      cursor: pointer;
+    }
+
+    .bc-iframe-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bc-iframe-pill {
+      appearance: none;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #111111;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bc-iframe-pill:hover {
+      border-color: #006dc3;
+      color: #006dc3;
+    }
+
+    .bc-iframe-pill.is-active {
+      background: #006dc3;
+      border-color: #006dc3;
+      color: #ffffff;
+    }
+
+    .bc-iframe-monthly {
+      margin: 4px 0 6px;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .bc-iframe-monthly span {
+      font-size: 15px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .bc-iframe-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .bc-iframe-rows {
+      border-top: 1px solid #262626;
+      padding-top: 12px;
+      margin-bottom: 16px;
+    }
+
+    .bc-iframe-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .bc-iframe-row strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .bc-iframe-row--total {
+      border-top: 1px solid #262626;
+      margin-top: 6px;
+      padding-top: 10px;
+      font-size: 15px;
+    }
+
+    .bc-iframe-row--total strong {
+      color: #7fb9ea;
+      font-size: 17px;
+    }
+
+    .bc-iframe-example {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .bc-iframe-example.is-warn {
+      background: #451a03;
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <!-- Embeddable Finance Calculator for GitHub Pages -->
+  <main id="bcIframeFinanceCalc" class="bc-iframe-calc">
+    <div class="bc-iframe-grid">
+      <!-- Input Controls -->
+      <div class="bc-iframe-card">
+        <p class="bc-iframe-eyebrow">Finance Estimator</p>
+        <h1 class="bc-iframe-title">Configure your monthly payments</h1>
+
+        <div class="bc-iframe-group">
+          <div class="bc-iframe-label-row">
+            <label for="calcPriceInput" class="bc-iframe-label">Bike Value (£)</label>
+            <span class="bc-iframe-hint">£250 – £15,000</span>
+          </div>
+          <div class="bc-iframe-input-wrap">
+            <span class="bc-iframe-prefix" aria-hidden="true">£</span>
+            <input id="calcPriceInput" type="number" class="bc-iframe-input" value="2000" min="0" max="100000" step="10">
+          </div>
+          <input id="calcPriceSlider" type="range" class="bc-iframe-slider" value="2000" min="250" max="15000" step="50" aria-label="Bike value slider">
+        </div>
+
+        <div class="bc-iframe-group">
+          <div class="bc-iframe-label-row">
+            <label for="calcDepositInput" class="bc-iframe-label">Deposit (£)</label>
+            <span id="calcDepositPct" class="bc-iframe-hint">10% of bike value</span>
+          </div>
+          <div class="bc-iframe-input-wrap">
+            <span class="bc-iframe-prefix" aria-hidden="true">£</span>
+            <input id="calcDepositInput" type="number" class="bc-iframe-input" value="200" min="0" max="100000" step="10">
+          </div>
+          <input id="calcDepositSlider" type="range" class="bc-iframe-slider" value="200" min="0" max="2000" step="10" aria-label="Deposit slider">
+          <div class="bc-iframe-pills" role="group" aria-label="Deposit percentage presets">
+            <button type="button" class="bc-iframe-pill" data-dep-pct="0">0%</button>
+            <button type="button" class="bc-iframe-pill is-active" data-dep-pct="10">10%</button>
+            <button type="button" class="bc-iframe-pill" data-dep-pct="20">20%</button>
+            <button type="button" class="bc-iframe-pill" data-dep-pct="50">50%</button>
+          </div>
+        </div>
+
+        <div class="bc-iframe-group">
+          <span class="bc-iframe-label" style="display:block;">Representative APR</span>
+          <div class="bc-iframe-pills" role="group" aria-label="APR options">
+            <button type="button" class="bc-iframe-pill is-active" data-apr="0">0% APR</button>
+            <button type="button" class="bc-iframe-pill" data-apr="9.9">9.9% APR</button>
+            <button type="button" class="bc-iframe-pill" data-apr="14.9">14.9% APR</button>
+          </div>
+        </div>
+
+        <div class="bc-iframe-group">
+          <span class="bc-iframe-label" style="display:block;">Term Length</span>
+          <div class="bc-iframe-pills" role="group" aria-label="Loan term options">
+            <button type="button" class="bc-iframe-pill" data-term="6">6 Months</button>
+            <button type="button" class="bc-iframe-pill is-active" data-term="12">12 Months</button>
+            <button type="button" class="bc-iframe-pill" data-term="24">24 Months</button>
+            <button type="button" class="bc-iframe-pill" data-term="36">36 Months</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Panel -->
+      <aside class="bc-iframe-summary" aria-live="polite">
+        <p class="bc-iframe-eyebrow">Estimated Repayment</p>
+        <div id="outMonthly" class="bc-iframe-monthly">£150.00 <span>/ month</span></div>
+        <p id="outSubtitle" class="bc-iframe-sub">12 monthly payments at 0% APR</p>
+
+        <div class="bc-iframe-rows">
+          <div class="bc-iframe-row">
+            <span>Cash price</span>
+            <strong id="outPrice">£2,000.00</strong>
+          </div>
+          <div class="bc-iframe-row">
+            <span>Deposit</span>
+            <strong id="outDeposit">£200.00</strong>
+          </div>
+          <div class="bc-iframe-row">
+            <span>Amount of credit</span>
+            <strong id="outLoan">£1,800.00</strong>
+          </div>
+          <div class="bc-iframe-row">
+            <span>APR</span>
+            <strong id="outApr">0.0% APR</strong>
+          </div>
+          <div class="bc-iframe-row">
+            <span>Total interest</span>
+            <strong id="outInterest">£0.00</strong>
+          </div>
+          <div class="bc-iframe-row bc-iframe-row--total">
+            <span>Total amount payable</span>
+            <strong id="outTotal">£2,000.00</strong>
+          </div>
+        </div>
+
+        <div id="outExample" class="bc-iframe-example">
+          Representative example: Cash price £2,000.00, deposit £200.00, loan £1,800.00 over 12 months at 0.0% APR. Total payable £2,000.00.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Format numbers as GBP currency
+      function formatGBP(value) {
+        var num = Number(value);
+        var safe = isFinite(num) ? num : 0;
+        return '£' + safe.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+
+      // Safely read a non-negative number from an input
+      function readNumber(el) {
+        if (!el) return 0;
+        var parsed = parseFloat(el.value);
+        return isFinite(parsed) && parsed > 0 ? parsed : 0;
+      }
+
+      function initCalc() {
+        try {
+          var priceInput = document.getElementById('calcPriceInput');
+          var priceSlider = document.getElementById('calcPriceSlider');
+          var depositInput = document.getElementById('calcDepositInput');
+          var depositSlider = document.getElementById('calcDepositSlider');
+          var depositPctLabel = document.getElementById('calcDepositPct');
+
+          var depPills = document.querySelectorAll('[data-dep-pct]');
+          var aprPills = document.querySelectorAll('[data-apr]');
+          var termPills = document.querySelectorAll('[data-term]');
+
+          var outMonthly = document.getElementById('outMonthly');
+          var outSubtitle = document.getElementById('outSubtitle');
+          var outPrice = document.getElementById('outPrice');
+          var outDeposit = document.getElementById('outDeposit');
+          var outLoan = document.getElementById('outLoan');
+          var outApr = document.getElementById('outApr');
+          var outInterest = document.getElementById('outInterest');
+          var outTotal = document.getElementById('outTotal');
+          var outExample = document.getElementById('outExample');
+
+          var selectedDepositPct = 10;
+
+          function setActive(pills, target) {
+            for (var i = 0; i < pills.length; i += 1) {
+              pills[i].classList.remove('is-active');
+            }
+            if (target) {
+              target.classList.add('is-active');
+            }
+          }
+
+          function getApr() {
+            var active = document.querySelector('[data-apr].is-active');
+            var val = active ? parseFloat(active.getAttribute('data-apr')) : 0;
+            return isFinite(val) ? val : 0;
+          }
+
+          function getTerm() {
+            var active = document.querySelector('[data-term].is-active');
+            var val = active ? parseInt(active.getAttribute('data-term'), 10) : 12;
+            return isFinite(val) && val > 0 ? val : 12;
+          }
+
+          function recalculate() {
+            var price = readNumber(priceInput);
+            var deposit = readNumber(depositInput);
+
+            if (deposit > price) {
+              deposit = price;
+              if (depositInput) {
+                depositInput.value = String(Math.round(deposit));
+              }
+            }
+
+            if (priceSlider && document.activeElement !== priceSlider) {
+              priceSlider.value = String(Math.min(15000, Math.max(250, price)));
+            }
+
+            if (depositSlider) {
+              depositSlider.max = String(Math.max(0, Math.floor(price)));
+              if (document.activeElement !== depositSlider) {
+                depositSlider.value = String(Math.round(deposit));
+              }
+            }
+
+            var apr = getApr();
+            var months = getTerm();
+            var loan = Math.max(0, price - deposit);
+
+            var monthly = 0;
+            var totalCredit = 0;
+            var interest = 0;
+
+            if (loan > 0 && months > 0) {
+              if (apr === 0) {
+                monthly = loan / months;
+                totalCredit = loan;
+                interest = 0;
+              } else {
+                var rate = Math.pow(1 + apr / 100, 1 / 12) - 1;
+                var factor = Math.pow(1 + rate, months);
+                monthly = Math.round(((loan * rate * factor) / (factor - 1)) * 100) / 100;
+                totalCredit = monthly * months;
+                interest = Math.max(0, totalCredit - loan);
+              }
+            }
+
+            var totalPayable = deposit + totalCredit;
+            var pct = price > 0 ? Math.round((deposit / price) * 100) : 0;
+
+            if (depositPctLabel) {
+              depositPctLabel.textContent = pct + '% of bike value';
+            }
+            if (outMonthly) {
+              outMonthly.innerHTML = formatGBP(monthly) + ' <span>/ month</span>';
+            }
+            if (outSubtitle) {
+              outSubtitle.textContent = months + ' monthly payments at ' + (apr === 0 ? '0%' : apr.toFixed(1) + '%') + ' APR';
+            }
+            if (outPrice) outPrice.textContent = formatGBP(price);
+            if (outDeposit) outDeposit.textContent = formatGBP(deposit);
+            if (outLoan) outLoan.textContent = formatGBP(loan);
+            if (outApr) outApr.textContent = apr.toFixed(1) + '% APR';
+            if (outInterest) outInterest.textContent = formatGBP(interest);
+            if (outTotal) outTotal.textContent = formatGBP(totalPayable);
+
+            if (outExample) {
+              if (loan < 250) {
+                outExample.className = 'bc-iframe-example is-warn';
+                outExample.textContent = 'Minimum amount of credit is £250. Increase the bike value or lower your deposit to see eligible finance options.';
+              } else {
+                outExample.className = 'bc-iframe-example';
+                outExample.textContent = 'Representative example: Cash price ' + formatGBP(price) +
+                  ', deposit ' + formatGBP(deposit) +
+                  ', loan ' + formatGBP(loan) +
+                  ' over ' + months + ' months at ' + apr.toFixed(1) + '% APR. Total payable ' + formatGBP(totalPayable) + '.';
+              }
+            }
+          }
+
+          if (priceInput) {
+            priceInput.addEventListener('input', function () {
+              if (selectedDepositPct !== null && depositInput) {
+                depositInput.value = String(Math.round((readNumber(priceInput) * selectedDepositPct) / 100));
+              }
+              recalculate();
+            });
+          }
+
+          if (priceSlider) {
+            priceSlider.addEventListener('input', function () {
+              var val = readNumber(priceSlider);
+              if (priceInput) priceInput.value = String(val);
+              if (selectedDepositPct !== null && depositInput) {
+                depositInput.value = String(Math.round((val * selectedDepositPct) / 100));
+              }
+              recalculate();
+            });
+          }
+
+          if (depositInput) {
+            depositInput.addEventListener('input', function () {
+              selectedDepositPct = null;
+              setActive(depPills, null);
+              recalculate();
+            });
+          }
+
+          if (depositSlider) {
+            depositSlider.addEventListener('input', function () {
+              if (depositInput) depositInput.value = depositSlider.value;
+              selectedDepositPct = null;
+              setActive(depPills, null);
+              recalculate();
+            });
+          }
+
+          for (var i = 0; i < depPills.length; i += 1) {
+            (function (pill) {
+              pill.addEventListener('click', function () {
+                var pct = parseFloat(pill.getAttribute('data-dep-pct'));
+                if (!isFinite(pct)) return;
+                selectedDepositPct = pct;
+                setActive(depPills, pill);
+                if (depositInput) {
+                  depositInput.value = String(Math.round((readNumber(priceInput) * pct) / 100));
+                }
+                recalculate();
+              });
+            })(depPills[i]);
+          }
+
+          for (var j = 0; j < aprPills.length; j += 1) {
+            (function (pill) {
+              pill.addEventListener('click', function () {
+                setActive(aprPills, pill);
+                recalculate();
+              });
+            })(aprPills[j]);
+          }
+
+          for (var k = 0; k < termPills.length; k += 1) {
+            (function (pill) {
+              pill.addEventListener('click', function () {
+                setActive(termPills, pill);
+                recalculate();
+              });
+            })(termPills[k]);
+          }
+
+          recalculate();
+        } catch (err) {
+          // Keep page safe if DOM elements are missing
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCalc);
+      } else {
+        initCalc();
+      }
+    })();
+  </script>
+</body>
+</html>
